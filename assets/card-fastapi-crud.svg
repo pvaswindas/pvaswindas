@@ -12,7 +12,7 @@
 
   <circle cx="24" cy="203" r="6" fill="#3572A5" />
   <text x="38" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-        font-size="14" font-weight="600" fill="#E6EDF3">fastapi-crud</text>
+        font-size="13.5" font-weight="600" fill="#E6EDF3">fastapi-crud</text>
   <text x="408" y="208" text-anchor="end"
         font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
         font-size="13" fill="#8B949E">★ 0</text>
