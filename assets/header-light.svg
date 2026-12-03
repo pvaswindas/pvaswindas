@@ -71,7 +71,7 @@
 
   <!-- Bio -->
   <text x="34" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-        font-size="14.5" fill="#4A463F"><tspan x="34" dy="0">Full Stack Developer focused on backend systems, DevOps, and</tspan><tspan x="34" dy="22">AI—building resilient APIs, cloud pipelines, and end-to-end web</tspan><tspan x="34" dy="22">apps.</tspan></text>
+        font-size="14.5" fill="#4A463F"><tspan x="34" dy="0">Full Stack builder who loves turning messy problems into reliable</tspan><tspan x="34" dy="22">backends, automated cloud pipelines, and practical AI apps—always</tspan><tspan x="34" dy="22">learning.</tspan></text>
 
   <!-- Live Meta Row -->
   <text x="34" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
