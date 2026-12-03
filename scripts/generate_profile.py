@@ -30,14 +30,26 @@ FEATURED_REPOS = [
     "fastapi-crud",
 ]
 
-# Map GitHub repo slug -> preview filename stem (without extension) if they differ
+# Map GitHub repo slug -> preview filename stem (without extension)
 PREVIEW_OVERRIDES: dict[str, str] = {
     "ticket-management-system-backend": "ticsol",
+    "django-aws-deployment-guide": "webhosting",
 }
 
 # Repos to hide from the Project Map bubble graph without making them private
 EXCLUDED_FROM_MAP = {
     "sneakerheads",
+}
+
+# Infer topics from repo names so docs/guide repos connect to related code repos
+NAME_TOPIC_HINTS: dict[str, set[str]] = {
+    "django": {"django", "python"},
+    "fastapi": {"fastapi", "python"},
+    "python": {"python"},
+    "react": {"react", "javascript"},
+    "aws": {"aws", "devops"},
+    "docker": {"devops"},
+    "ticket": {"ticket-management"},
 }
 
 ASSETS_DIR = Path("assets")
@@ -177,12 +189,56 @@ def parchment_grid_defs(pattern_id: str) -> str:
     """
 
 
+def developer_motif_svg() -> str:
+    """Subtle low-opacity </> + {} + connected-nodes geometric graphic."""
+    return """
+    <g transform="translate(615, 28) scale(0.92)" opacity="0.22" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Connected nodes top-left -->
+      <line x1="22" y1="30" x2="62" y2="54" stroke="#D94E34" stroke-width="8" />
+      <circle cx="22" cy="30" r="12" fill="#E89A8A" />
+      <circle cx="62" cy="54" r="9" fill="#E89A8A" />
+      <line x1="36" y1="32" x2="28" y2="96" stroke="#4D9E8A" stroke-width="12" />
+      <circle cx="14" cy="76" r="10" fill="#D94E34" />
+      <circle cx="30" cy="68" r="8" fill="#D94E34" />
+
+      <!-- Center </> glyphs -->
+      <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#D94E34" stroke-width="16" />
+      <line x1="126" y1="58" x2="112" y2="132" stroke="#4D9E8A" stroke-width="16" />
+      <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#3572A5" stroke-width="16" />
+
+      <!-- Right brace } -->
+      <path d="M 196 24 C 222 24, 218 54, 232 66 C 218 78, 222 108, 196 108"
+            fill="none" stroke="#6E665A" stroke-width="14" />
+
+      <!-- Top-center & top-right accents -->
+      <path d="M 98 20 L 82 54 L 106 38 Z" fill="#D99B26" />
+      <circle cx="116" cy="64" r="12" fill="#D99B26" />
+      <line x1="146" y1="42" x2="190" y2="48" stroke="#6E56CF" stroke-width="8" />
+      <circle cx="146" cy="42" r="11" fill="#6E56CF" />
+      <circle cx="190" cy="48" r="9" fill="#6E56CF" />
+      <circle cx="222" cy="30" r="7" fill="#6E56CF" />
+      <circle cx="192" cy="68" r="7" fill="#D94E34" />
+
+      <!-- Bottom accents -->
+      <circle cx="54" cy="126" r="12" fill="#D99B26" />
+      <path d="M 30 144 L 64 166 L 54 148 Z" fill="#6E665A" />
+      <circle cx="72" cy="154" r="10" fill="#4D9E8A" />
+      <circle cx="104" cy="164" r="6" fill="#E89A8A" />
+      <circle cx="132" cy="150" r="7" fill="#6E56CF" />
+      <line x1="158" y1="158" x2="178" y2="136" stroke="#4D9E8A" stroke-width="7" />
+      <circle cx="158" cy="158" r="10" fill="#4D9E8A" />
+      <circle cx="178" cy="136" r="12" fill="#4D9E8A" />
+      <line x1="204" y1="104" x2="226" y2="128" stroke="#E89A8A" stroke-width="12" />
+      <circle cx="198" cy="158" r="10" fill="#3572A5" />
+      <circle cx="218" cy="148" r="6" fill="#6E665A" />
+    </g>
+    """
+
+
 # ---------------------------------------------------------------------------
 # 1. Profile Header Card ("THE BUILDER")
 # ---------------------------------------------------------------------------
-def build_header_svg(
-    user: dict[str, Any], avatar_uri: str, dark_theme: bool
-) -> str:
+def build_header_svg(user: dict[str, Any], dark_theme: bool) -> str:
     repos = user["repositories"]["nodes"]
     followers = user["followers"]["totalCount"]
     repo_count = user["repositories"]["totalCount"]
@@ -190,9 +246,9 @@ def build_header_svg(
     location = html.escape(user.get("location") or LOCATION)
 
     outer_border = "#30363D" if dark_theme else "#D8CCB6"
-    bio_lines = textwrap.wrap(BIO_TEXT, width=60)[:3]
+    bio_lines = textwrap.wrap(BIO_TEXT, width=66)[:3]
     bio_tspans = "".join(
-        f'<tspan x="34" dy="{0 if i == 0 else 21}">{html.escape(line)}</tspan>'
+        f'<tspan x="34" dy="{0 if i == 0 else 22}">{html.escape(line)}</tspan>'
         for i, line in enumerate(bio_lines)
     )
     meta_text = f"{location}  ·  {followers} followers  ·  {repo_count} repositories  ·  ★ {total_stars} stars"
@@ -200,17 +256,19 @@ def build_header_svg(
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="{DISPLAY_NAME} profile card">
   <defs>
     {parchment_grid_defs("header-grid")}
-    <clipPath id="avatar-clip">
-      <circle cx="780" cy="116" r="56" />
+    <clipPath id="header-card-clip">
+      <rect x="2" y="2" width="896" height="216" rx="14" />
     </clipPath>
-    <filter id="bw-filter">
-      <feColorMatrix type="saturate" values="0.15" />
-    </filter>
   </defs>
 
   <!-- Parchment Card -->
   <rect x="2" y="2" width="896" height="216" rx="14" fill="#F5EBD8" stroke="{outer_border}" stroke-width="1.5" />
   <rect x="2" y="2" width="896" height="216" rx="14" fill="url(#header-grid)" />
+
+  <!-- Subtle Right-Side Code Motif -->
+  <g clip-path="url(#header-card-clip)">
+    {developer_motif_svg()}
+  </g>
 
   <!-- Section Label -->
   <circle cx="38" cy="40" r="3" fill="#D94E34" />
@@ -218,11 +276,11 @@ def build_header_svg(
         font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#D94E34">THE BUILDER</text>
 
   <!-- Name -->
-  <text x="34" y="84" font-family="Georgia, 'Times New Roman', serif"
-        font-size="30" font-weight="700" letter-spacing="0.6" fill="#1F2328">{html.escape(DISPLAY_NAME)}</text>
+  <text x="34" y="86" font-family="Georgia, 'Times New Roman', serif"
+        font-size="31" font-weight="700" letter-spacing="0.6" fill="#1F2328">{html.escape(DISPLAY_NAME)}</text>
 
   <!-- Bio -->
-  <text x="34" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+  <text x="34" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
         font-size="14.5" fill="#4A463F">{bio_tspans}</text>
 
   <!-- Live Meta Row -->
@@ -231,16 +289,21 @@ def build_header_svg(
 
   <!-- Compass Top-Right -->
   {compass_svg(846, 44)}
-
-  <!-- Avatar with Red/Orange Ring -->
-  <circle cx="780" cy="116" r="61" fill="none" stroke="#D94E34" stroke-width="3.5" />
-  <image href="{avatar_uri}" x="724" y="60" width="112" height="112" clip-path="url(#avatar-clip)" filter="url(#bw-filter)" preserveAspectRatio="xMidYMid slice" />
 </svg>"""
 
 
 # ---------------------------------------------------------------------------
 # 2. Project Map (Force-Directed Bubble Graph)
 # ---------------------------------------------------------------------------
+def infer_topics_from_name(repo_name: str) -> set[str]:
+    lowered = repo_name.lower()
+    inferred: set[str] = set()
+    for keyword, tags in NAME_TOPIC_HINTS.items():
+        if keyword in lowered:
+            inferred.update(tags)
+    return inferred
+
+
 def compute_force_layout(
     repos: list[dict[str, Any]], width: int, height: int
 ) -> tuple[list[dict[str, Any]], list[tuple[int, int]]]:
@@ -252,7 +315,11 @@ def compute_force_layout(
         stars = r["stargazerCount"]
         lang = (r.get("primaryLanguage") or {}).get("name") or "Other"
         color = (r.get("primaryLanguage") or {}).get("color") or LANG_COLORS.get(lang, "#8B949E")
-        topics = {t["topic"]["name"] for t in r.get("repositoryTopics", {}).get("nodes", [])}
+        topics = {t["topic"]["name"].lower() for t in r.get("repositoryTopics", {}).get("nodes", [])}
+        topics |= infer_topics_from_name(r["name"])
+        if lang != "Other":
+            topics.add(lang.lower())
+
         radius = 10 + min(stars * 3.0, 24)
         angle = (2 * math.pi * idx) / max(len(repos), 1)
         dist = 115 + rng.uniform(10, 75)
@@ -281,7 +348,6 @@ def compute_force_layout(
 
     # Iterative spring-electrical layout
     for _ in range(140):
-        # Repulsion between nodes
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
                 dx = nodes[i]["x"] - nodes[j]["x"]
@@ -295,7 +361,6 @@ def compute_force_layout(
                 nodes[j]["vx"] -= fx
                 nodes[j]["vy"] -= fy
 
-        # Attraction along shared-language/topic edges
         for i, j in edges:
             dx = nodes[j]["x"] - nodes[i]["x"]
             dy = nodes[j]["y"] - nodes[i]["y"]
@@ -307,7 +372,6 @@ def compute_force_layout(
             nodes[j]["vx"] -= fx
             nodes[j]["vy"] -= fy
 
-        # Center gravity + center-avatar exclusion zone
         for n in nodes:
             dx, dy = n["x"] - cx, n["y"] - cy
             dist = math.hypot(dx, dy) + 0.01
@@ -379,7 +443,6 @@ def build_project_map_svg(
             """
         )
 
-    # Language Legend
     lang_counts = Counter(
         (r.get("primaryLanguage") or {}).get("name")
         for r in visible_repos
@@ -435,7 +498,26 @@ def build_project_map_svg(
 
 
 # ---------------------------------------------------------------------------
-# 3. "Up Close" Featured Repo Cards (2x2 Grid)
+# 3. Contact Link Pill Buttons
+# ---------------------------------------------------------------------------
+def build_link_pill_svg(label: str, sublabel: str, accent: str, icon_svg: str, width: int) -> str:
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="32" viewBox="0 0 {width} 32" role="img" aria-label="{html.escape(label)}">
+  <rect x="1" y="1" width="{width - 2}" height="30" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+  <rect x="1" y="1" width="32" height="30" rx="8" fill="#1F2630" />
+  <rect x="25" y="1" width="8" height="30" fill="#1F2630" />
+  <line x1="33" y1="1" x2="33" y2="31" stroke="#30363D" stroke-width="1" />
+  <g transform="translate(9, 8)" fill="none" stroke="{accent}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    {icon_svg}
+  </g>
+  <text x="44" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="11.5" font-weight="600" fill="#E6EDF3">{html.escape(label)}</text>
+  <text x="{width - 12}" y="20" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="10.5" fill="#8B949E">{html.escape(sublabel)}</text>
+</svg>"""
+
+
+# ---------------------------------------------------------------------------
+# 4. "Up Close" Featured Repo Cards (2x2 Grid)
 # ---------------------------------------------------------------------------
 def build_repo_card_svg(repo_name: str, repo_data: dict[str, Any] | None) -> str:
     width, height = 430, 230
@@ -477,7 +559,7 @@ def build_repo_card_svg(repo_name: str, repo_data: dict[str, Any] | None) -> str
 
   <circle cx="24" cy="203" r="6" fill="{lang_color}" />
   <text x="38" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-        font-size="14" font-weight="600" fill="#E6EDF3">{html.escape(repo_name)}</text>
+        font-size="13.5" font-weight="600" fill="#E6EDF3">{html.escape(repo_name)}</text>
   <text x="{width - 22}" y="208" text-anchor="end"
         font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
         font-size="13" fill="#8B949E">★ {stars}</text>
@@ -485,7 +567,7 @@ def build_repo_card_svg(repo_name: str, repo_data: dict[str, Any] | None) -> str
 
 
 # ---------------------------------------------------------------------------
-# 4. Expedition Log (26 Weeks Heatmap + Live Streaks)
+# 5. Expedition Log (26 Weeks Heatmap + Live Streaks)
 # ---------------------------------------------------------------------------
 def compute_streaks(calendar: dict[str, Any]) -> tuple[int, int, int, list[list[int]]]:
     all_days = [
@@ -502,7 +584,6 @@ def compute_streaks(calendar: dict[str, Any]) -> tuple[int, int, int, list[list[
         else:
             running = 0
 
-    # Current streak (allow today to be 0 if user hasn't committed yet today)
     current = 0
     idx = len(all_days) - 1
     if idx >= 0 and all_days[idx]["contributionCount"] == 0:
@@ -599,20 +680,32 @@ def main() -> None:
     avatar_uri = fetch_image_as_data_uri(user["avatarUrl"])
 
     # 1. Header cards
-    (ASSETS_DIR / "header-dark.svg").write_text(build_header_svg(user, avatar_uri, True), encoding="utf-8")
-    (ASSETS_DIR / "header-light.svg").write_text(build_header_svg(user, avatar_uri, False), encoding="utf-8")
+    (ASSETS_DIR / "header-dark.svg").write_text(build_header_svg(user, True), encoding="utf-8")
+    (ASSETS_DIR / "header-light.svg").write_text(build_header_svg(user, False), encoding="utf-8")
 
     # 2. Project Map
     (ASSETS_DIR / "project-map-dark.svg").write_text(build_project_map_svg(user, avatar_uri, True), encoding="utf-8")
     (ASSETS_DIR / "project-map-light.svg").write_text(build_project_map_svg(user, avatar_uri, False), encoding="utf-8")
 
-    # 3. Featured Repo Cards
+    # 3. Contact Link Pills
+    linkedin_icon = '<rect x="1" y="1" width="14" height="14" rx="2.5" /><line x1="5" y1="6.5" x2="5" y2="11.5" /><circle cx="5" cy="4.2" r="0.6" fill="#58A6FF" /><path d="M8 11.5V6.5m0 1.8c.5-1.2 3-1.5 3 .8v2.4" />'
+    email_icon = '<rect x="1" y="3" width="14" height="10" rx="2" /><path d="M1.5 4l6.5 4.5L14.5 4" />'
+    (ASSETS_DIR / "link-linkedin.svg").write_text(
+        build_link_pill_svg("LinkedIn", "/in/pvaswindas", "#58A6FF", linkedin_icon, 210),
+        encoding="utf-8",
+    )
+    (ASSETS_DIR / "link-email.svg").write_text(
+        build_link_pill_svg("Email", "pvaswindas@gmail.com", "#D94E34", email_icon, 232),
+        encoding="utf-8",
+    )
+
+    # 4. Featured Repo Cards
     repo_lookup = {r["name"].lower(): r for r in user["repositories"]["nodes"]}
     for name in FEATURED_REPOS:
         svg = build_repo_card_svg(name, repo_lookup.get(name.lower()))
         (ASSETS_DIR / f"card-{name}.svg").write_text(svg, encoding="utf-8")
 
-    # 4. Expedition Log
+    # 5. Expedition Log
     (ASSETS_DIR / "expedition-log-dark.svg").write_text(build_expedition_log_svg(user, True), encoding="utf-8")
     (ASSETS_DIR / "expedition-log-light.svg").write_text(build_expedition_log_svg(user, False), encoding="utf-8")
 
