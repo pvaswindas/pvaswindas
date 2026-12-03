@@ -19,8 +19,8 @@ TOKEN = os.getenv("GH_PAT") or os.getenv("GITHUB_TOKEN")
 DISPLAY_NAME = "ASWIN DAS P V"
 LOCATION = "Kozhikode"
 BIO_TEXT = (
-    "Full Stack Developer focused on backend systems, DevOps, and AI—"
-    "building resilient APIs, cloud pipelines, and end-to-end web apps."
+    "Full Stack builder who loves turning messy problems into reliable backends, "
+    "automated cloud pipelines, and practical AI apps—always learning."
 )
 
 FEATURED_REPOS = [
