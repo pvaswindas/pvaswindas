@@ -1,9 +1,9 @@
 <!-- Section 1: Profile Header ("THE BUILDER") -->
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg" />
-    <img alt="Aswin Das P V — The Builder" src="./assets/header-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg?v=2" />
+    <img alt="Aswin Das P V — The Builder" src="./assets/header-dark.svg?v=2" width="100%" />
   </picture>
 </div>
 
@@ -12,9 +12,9 @@
 <!-- Section 2: Project Map -->
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/project-map-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/project-map-light.svg" />
-    <img alt="Project Map — Everything I build, and how it connects" src="./assets/project-map-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/project-map-dark.svg?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/project-map-light.svg?v=2" />
+    <img alt="Project Map — Everything I build, and how it connects" src="./assets/project-map-dark.svg?v=2" width="100%" />
   </picture>
 </div>
 
@@ -39,7 +39,7 @@
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/pvaswindas/django-aws-deployment-guide">
-        <img src="./assets/card-django-aws-deployment-guide.svg" alt="django-aws-deployment-guide" width="100%" />
+        <img src="./assets/card-django-aws-deployment-guide.svg?v=2" alt="django-aws-deployment-guide" width="100%" />
       </a>
     </td>
     <td width="50%" valign="top">
