@@ -168,69 +168,75 @@ def find_preview_uri(repo_name: str) -> str | None:
 # ---------------------------------------------------------------------------
 # Shared SVG Primitives
 # ---------------------------------------------------------------------------
-def compass_svg(cx: int, cy: int) -> str:
+def compass_svg(cx: int, cy: int, dark_theme: bool = False) -> str:
+    ring = "#30363D" if dark_theme else "#C8BBA2"
+    muted = "#8B949E" if dark_theme else "#8C7E6A"
+    accent = "#E85D3F" if dark_theme else "#D94E34"
+    center_fill = "#161B22" if dark_theme else "#F5EBD8"
     return f"""
     <g transform="translate({cx}, {cy})">
-      <circle cx="0" cy="0" r="17" fill="none" stroke="#C8BBA2" stroke-width="1" />
+      <circle cx="0" cy="0" r="17" fill="none" stroke="{ring}" stroke-width="1" />
       <text x="0" y="-20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-            font-size="8" font-weight="700" fill="#8C7E6A">N</text>
-      <polygon points="0,-13 3.5,0 0,-2 -3.5,0" fill="#D94E34" />
-      <polygon points="0,13 3.5,0 0,2 -3.5,0" fill="#8C7E6A" />
-      <circle cx="0" cy="0" r="2" fill="#F5EBD8" stroke="#57534E" stroke-width="0.8" />
+            font-size="8" font-weight="700" fill="{muted}">N</text>
+      <polygon points="0,-13 3.5,0 0,-2 -3.5,0" fill="{accent}" />
+      <polygon points="0,13 3.5,0 0,2 -3.5,0" fill="{muted}" />
+      <circle cx="0" cy="0" r="2" fill="{center_fill}" stroke="{muted}" stroke-width="0.8" />
     </g>
     """
 
 
-def parchment_grid_defs(pattern_id: str) -> str:
+def parchment_grid_defs(pattern_id: str, stroke_color: str) -> str:
     return f"""
     <pattern id="{pattern_id}" width="22" height="22" patternUnits="userSpaceOnUse">
-      <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#E6DAC3" stroke-width="0.9" />
+      <path d="M 22 0 L 0 0 0 22" fill="none" stroke="{stroke_color}" stroke-width="0.9" />
     </pattern>
     """
 
 
-def developer_motif_svg() -> str:
+def developer_motif_svg(dark_theme: bool = False) -> str:
     """Subtle low-opacity </> + {} + connected-nodes geometric graphic."""
-    return """
-    <g transform="translate(615, 28) scale(0.92)" opacity="0.22" stroke-linecap="round" stroke-linejoin="round">
+    neutral = "#8B949E" if dark_theme else "#6E665A"
+    opacity = "0.26" if dark_theme else "0.22"
+    return f"""
+    <g transform="translate(615, 28) scale(0.92)" opacity="{opacity}" stroke-linecap="round" stroke-linejoin="round">
       <!-- Connected nodes top-left -->
-      <line x1="22" y1="30" x2="62" y2="54" stroke="#D94E34" stroke-width="8" />
+      <line x1="22" y1="30" x2="62" y2="54" stroke="#E85D3F" stroke-width="8" />
       <circle cx="22" cy="30" r="12" fill="#E89A8A" />
       <circle cx="62" cy="54" r="9" fill="#E89A8A" />
       <line x1="36" y1="32" x2="28" y2="96" stroke="#4D9E8A" stroke-width="12" />
-      <circle cx="14" cy="76" r="10" fill="#D94E34" />
-      <circle cx="30" cy="68" r="8" fill="#D94E34" />
+      <circle cx="14" cy="76" r="10" fill="#E85D3F" />
+      <circle cx="30" cy="68" r="8" fill="#E85D3F" />
 
       <!-- Center </> glyphs -->
-      <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#D94E34" stroke-width="16" />
+      <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#E85D3F" stroke-width="16" />
       <line x1="126" y1="58" x2="112" y2="132" stroke="#4D9E8A" stroke-width="16" />
-      <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#3572A5" stroke-width="16" />
+      <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#58A6FF" stroke-width="16" />
 
-      <!-- Right brace } -->
+      <!-- Right brace -->
       <path d="M 196 24 C 222 24, 218 54, 232 66 C 218 78, 222 108, 196 108"
-            fill="none" stroke="#6E665A" stroke-width="14" />
+            fill="none" stroke="{neutral}" stroke-width="14" />
 
       <!-- Top-center & top-right accents -->
       <path d="M 98 20 L 82 54 L 106 38 Z" fill="#D99B26" />
       <circle cx="116" cy="64" r="12" fill="#D99B26" />
-      <line x1="146" y1="42" x2="190" y2="48" stroke="#6E56CF" stroke-width="8" />
-      <circle cx="146" cy="42" r="11" fill="#6E56CF" />
-      <circle cx="190" cy="48" r="9" fill="#6E56CF" />
-      <circle cx="222" cy="30" r="7" fill="#6E56CF" />
-      <circle cx="192" cy="68" r="7" fill="#D94E34" />
+      <line x1="146" y1="42" x2="190" y2="48" stroke="#8957E5" stroke-width="8" />
+      <circle cx="146" cy="42" r="11" fill="#8957E5" />
+      <circle cx="190" cy="48" r="9" fill="#8957E5" />
+      <circle cx="222" cy="30" r="7" fill="#8957E5" />
+      <circle cx="192" cy="68" r="7" fill="#E85D3F" />
 
       <!-- Bottom accents -->
       <circle cx="54" cy="126" r="12" fill="#D99B26" />
-      <path d="M 30 144 L 64 166 L 54 148 Z" fill="#6E665A" />
+      <path d="M 30 144 L 64 166 L 54 148 Z" fill="{neutral}" />
       <circle cx="72" cy="154" r="10" fill="#4D9E8A" />
       <circle cx="104" cy="164" r="6" fill="#E89A8A" />
-      <circle cx="132" cy="150" r="7" fill="#6E56CF" />
+      <circle cx="132" cy="150" r="7" fill="#8957E5" />
       <line x1="158" y1="158" x2="178" y2="136" stroke="#4D9E8A" stroke-width="7" />
       <circle cx="158" cy="158" r="10" fill="#4D9E8A" />
       <circle cx="178" cy="136" r="12" fill="#4D9E8A" />
       <line x1="204" y1="104" x2="226" y2="128" stroke="#E89A8A" stroke-width="12" />
-      <circle cx="198" cy="158" r="10" fill="#3572A5" />
-      <circle cx="218" cy="148" r="6" fill="#6E665A" />
+      <circle cx="198" cy="158" r="10" fill="#58A6FF" />
+      <circle cx="218" cy="148" r="6" fill="{neutral}" />
     </g>
     """
 
@@ -245,7 +251,14 @@ def build_header_svg(user: dict[str, Any], dark_theme: bool) -> str:
     total_stars = sum(r["stargazerCount"] for r in repos)
     location = html.escape(user.get("location") or LOCATION)
 
+    card_bg = "#161B22" if dark_theme else "#F5EBD8"
+    grid_col = "#1F2630" if dark_theme else "#E6DAC3"
     outer_border = "#30363D" if dark_theme else "#D8CCB6"
+    accent = "#E85D3F" if dark_theme else "#D94E34"
+    name_col = "#F0F6FC" if dark_theme else "#1F2328"
+    bio_col = "#C9D1D9" if dark_theme else "#4A463F"
+    meta_col = "#8B949E" if dark_theme else "#6E665A"
+
     bio_lines = textwrap.wrap(BIO_TEXT, width=66)[:3]
     bio_tspans = "".join(
         f'<tspan x="34" dy="{0 if i == 0 else 22}">{html.escape(line)}</tspan>'
@@ -255,40 +268,40 @@ def build_header_svg(user: dict[str, Any], dark_theme: bool) -> str:
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="{DISPLAY_NAME} profile card">
   <defs>
-    {parchment_grid_defs("header-grid")}
+    {parchment_grid_defs("header-grid", grid_col)}
     <clipPath id="header-card-clip">
       <rect x="2" y="2" width="896" height="216" rx="14" />
     </clipPath>
   </defs>
 
-  <!-- Parchment Card -->
-  <rect x="2" y="2" width="896" height="216" rx="14" fill="#F5EBD8" stroke="{outer_border}" stroke-width="1.5" />
+  <!-- Card Background & Grid -->
+  <rect x="2" y="2" width="896" height="216" rx="14" fill="{card_bg}" stroke="{outer_border}" stroke-width="1.5" />
   <rect x="2" y="2" width="896" height="216" rx="14" fill="url(#header-grid)" />
 
   <!-- Subtle Right-Side Code Motif -->
   <g clip-path="url(#header-card-clip)">
-    {developer_motif_svg()}
+    {developer_motif_svg(dark_theme)}
   </g>
 
   <!-- Section Label -->
-  <circle cx="38" cy="40" r="3" fill="#D94E34" />
+  <circle cx="38" cy="40" r="3" fill="{accent}" />
   <text x="50" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#D94E34">THE BUILDER</text>
+        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="{accent}">THE BUILDER</text>
 
   <!-- Name -->
   <text x="34" y="86" font-family="Georgia, 'Times New Roman', serif"
-        font-size="31" font-weight="700" letter-spacing="0.6" fill="#1F2328">{html.escape(DISPLAY_NAME)}</text>
+        font-size="31" font-weight="700" letter-spacing="0.6" fill="{name_col}">{html.escape(DISPLAY_NAME)}</text>
 
   <!-- Bio -->
   <text x="34" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-        font-size="14.5" fill="#4A463F">{bio_tspans}</text>
+        font-size="14.5" fill="{bio_col}">{bio_tspans}</text>
 
   <!-- Live Meta Row -->
   <text x="34" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        font-size="12" fill="#6E665A">{html.escape(meta_text)}</text>
+        font-size="12" fill="{meta_col}">{html.escape(meta_text)}</text>
 
   <!-- Compass Top-Right -->
-  {compass_svg(846, 44)}
+  {compass_svg(846, 44, dark_theme)}
 </svg>"""
 
 
@@ -599,7 +612,18 @@ def compute_streaks(calendar: dict[str, Any]) -> tuple[int, int, int, list[list[
     return current, longest, total_steps, last_26_weeks
 
 
-def heat_color(count: int) -> str:
+def heat_color(count: int, dark_theme: bool = False) -> str:
+    if dark_theme:
+        if count == 0:
+            return "#21262D"
+        if count <= 2:
+            return "#0E4429"
+        if count <= 5:
+            return "#006D32"
+        if count <= 10:
+            return "#26A641"
+        return "#39D353"
+
     if count == 0:
         return "#E6DAC3"
     if count <= 2:
@@ -614,7 +638,13 @@ def heat_color(count: int) -> str:
 def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
     calendar = user["contributionsCollection"]["contributionCalendar"]
     current_streak, longest_streak, total_steps, weeks_26 = compute_streaks(calendar)
+
+    card_bg = "#161B22" if dark_theme else "#F5EBD8"
+    grid_col = "#1F2630" if dark_theme else "#E6DAC3"
     outer_border = "#30363D" if dark_theme else "#D8CCB6"
+    accent = "#E85D3F" if dark_theme else "#D94E34"
+    label_col = "#8B949E" if dark_theme else "#7A7060"
+    value_col = "#F0F6FC" if dark_theme else "#1F2328"
 
     cells = []
     start_x, start_y = 34, 70
@@ -625,7 +655,7 @@ def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
             y = start_y + di * (cell_size + gap)
             cells.append(
                 f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
-                f'rx="3" fill="{heat_color(count)}" />'
+                f'rx="3" fill="{heat_color(count, dark_theme)}" />'
             )
 
     days_label = f"{current_streak} {'day' if current_streak == 1 else 'days'}"
@@ -634,16 +664,16 @@ def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" role="img" aria-label="Expedition Log — 26 Weeks">
   <defs>
-    {parchment_grid_defs("log-grid")}
+    {parchment_grid_defs("log-grid", grid_col)}
   </defs>
 
-  <rect x="2" y="2" width="896" height="226" rx="14" fill="#F5EBD8" stroke="{outer_border}" stroke-width="1.5" />
+  <rect x="2" y="2" width="896" height="226" rx="14" fill="{card_bg}" stroke="{outer_border}" stroke-width="1.5" />
   <rect x="2" y="2" width="896" height="226" rx="14" fill="url(#log-grid)" />
 
   <!-- Section Label -->
-  <circle cx="38" cy="40" r="3" fill="#D94E34" />
+  <circle cx="38" cy="40" r="3" fill="{accent}" />
   <text x="50" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#D94E34">EXPEDITION LOG · 26 WEEKS</text>
+        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="{accent}">EXPEDITION LOG · 26 WEEKS</text>
 
   <!-- 26-Week Heatmap -->
   {"".join(cells)}
@@ -651,23 +681,23 @@ def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
   <!-- Stats Column -->
   <g transform="translate(560, 74)">
     <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="#7A7060">DAYS TRAVELLING</text>
+          font-size="10.5" letter-spacing="1.4" fill="{label_col}">DAYS TRAVELLING</text>
     <text x="0" y="24" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="#1F2328">{days_label}</text>
+          font-size="22" font-weight="700" fill="{value_col}">{days_label}</text>
 
     <text x="0" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="#7A7060">LONGEST JOURNEY</text>
+          font-size="10.5" letter-spacing="1.4" fill="{label_col}">LONGEST JOURNEY</text>
     <text x="0" y="82" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="#1F2328">{longest_label}</text>
+          font-size="22" font-weight="700" fill="{value_col}">{longest_label}</text>
 
     <text x="0" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="#7A7060">STEPS THIS YEAR</text>
+          font-size="10.5" letter-spacing="1.4" fill="{label_col}">STEPS THIS YEAR</text>
     <text x="0" y="140" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="#1F2328">{steps_label}</text>
+          font-size="22" font-weight="700" fill="{value_col}">{steps_label}</text>
   </g>
 
   <!-- Compass Top-Right -->
-  {compass_svg(846, 44)}
+  {compass_svg(846, 44, dark_theme)}
 </svg>"""
 
 
