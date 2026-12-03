@@ -10,7 +10,7 @@
     </clipPath>
   </defs>
 
-  <!-- Parchment Card -->
+  <!-- Card Background & Grid -->
   <rect x="2" y="2" width="896" height="216" rx="14" fill="#F5EBD8" stroke="#D8CCB6" stroke-width="1.5" />
   <rect x="2" y="2" width="896" height="216" rx="14" fill="url(#header-grid)" />
 
@@ -19,42 +19,42 @@
     
     <g transform="translate(615, 28) scale(0.92)" opacity="0.22" stroke-linecap="round" stroke-linejoin="round">
       <!-- Connected nodes top-left -->
-      <line x1="22" y1="30" x2="62" y2="54" stroke="#D94E34" stroke-width="8" />
+      <line x1="22" y1="30" x2="62" y2="54" stroke="#E85D3F" stroke-width="8" />
       <circle cx="22" cy="30" r="12" fill="#E89A8A" />
       <circle cx="62" cy="54" r="9" fill="#E89A8A" />
       <line x1="36" y1="32" x2="28" y2="96" stroke="#4D9E8A" stroke-width="12" />
-      <circle cx="14" cy="76" r="10" fill="#D94E34" />
-      <circle cx="30" cy="68" r="8" fill="#D94E34" />
+      <circle cx="14" cy="76" r="10" fill="#E85D3F" />
+      <circle cx="30" cy="68" r="8" fill="#E85D3F" />
 
       <!-- Center </> glyphs -->
-      <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#D94E34" stroke-width="16" />
+      <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#E85D3F" stroke-width="16" />
       <line x1="126" y1="58" x2="112" y2="132" stroke="#4D9E8A" stroke-width="16" />
-      <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#3572A5" stroke-width="16" />
+      <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#58A6FF" stroke-width="16" />
 
-      <!-- Right brace } -->
+      <!-- Right brace -->
       <path d="M 196 24 C 222 24, 218 54, 232 66 C 218 78, 222 108, 196 108"
             fill="none" stroke="#6E665A" stroke-width="14" />
 
       <!-- Top-center & top-right accents -->
       <path d="M 98 20 L 82 54 L 106 38 Z" fill="#D99B26" />
       <circle cx="116" cy="64" r="12" fill="#D99B26" />
-      <line x1="146" y1="42" x2="190" y2="48" stroke="#6E56CF" stroke-width="8" />
-      <circle cx="146" cy="42" r="11" fill="#6E56CF" />
-      <circle cx="190" cy="48" r="9" fill="#6E56CF" />
-      <circle cx="222" cy="30" r="7" fill="#6E56CF" />
-      <circle cx="192" cy="68" r="7" fill="#D94E34" />
+      <line x1="146" y1="42" x2="190" y2="48" stroke="#8957E5" stroke-width="8" />
+      <circle cx="146" cy="42" r="11" fill="#8957E5" />
+      <circle cx="190" cy="48" r="9" fill="#8957E5" />
+      <circle cx="222" cy="30" r="7" fill="#8957E5" />
+      <circle cx="192" cy="68" r="7" fill="#E85D3F" />
 
       <!-- Bottom accents -->
       <circle cx="54" cy="126" r="12" fill="#D99B26" />
       <path d="M 30 144 L 64 166 L 54 148 Z" fill="#6E665A" />
       <circle cx="72" cy="154" r="10" fill="#4D9E8A" />
       <circle cx="104" cy="164" r="6" fill="#E89A8A" />
-      <circle cx="132" cy="150" r="7" fill="#6E56CF" />
+      <circle cx="132" cy="150" r="7" fill="#8957E5" />
       <line x1="158" y1="158" x2="178" y2="136" stroke="#4D9E8A" stroke-width="7" />
       <circle cx="158" cy="158" r="10" fill="#4D9E8A" />
       <circle cx="178" cy="136" r="12" fill="#4D9E8A" />
       <line x1="204" y1="104" x2="226" y2="128" stroke="#E89A8A" stroke-width="12" />
-      <circle cx="198" cy="158" r="10" fill="#3572A5" />
+      <circle cx="198" cy="158" r="10" fill="#58A6FF" />
       <circle cx="218" cy="148" r="6" fill="#6E665A" />
     </g>
     
@@ -85,7 +85,7 @@
             font-size="8" font-weight="700" fill="#8C7E6A">N</text>
       <polygon points="0,-13 3.5,0 0,-2 -3.5,0" fill="#D94E34" />
       <polygon points="0,13 3.5,0 0,2 -3.5,0" fill="#8C7E6A" />
-      <circle cx="0" cy="0" r="2" fill="#F5EBD8" stroke="#57534E" stroke-width="0.8" />
+      <circle cx="0" cy="0" r="2" fill="#F5EBD8" stroke="#8C7E6A" stroke-width="0.8" />
     </g>
     
 </svg>

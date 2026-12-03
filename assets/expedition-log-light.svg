@@ -33,7 +33,7 @@
     <text x="0" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
           font-size="10.5" letter-spacing="1.4" fill="#7A7060">STEPS THIS YEAR</text>
     <text x="0" y="140" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="#1F2328">1,344</text>
+          font-size="22" font-weight="700" fill="#1F2328">1,346</text>
   </g>
 
   <!-- Compass Top-Right -->
@@ -44,7 +44,7 @@
             font-size="8" font-weight="700" fill="#8C7E6A">N</text>
       <polygon points="0,-13 3.5,0 0,-2 -3.5,0" fill="#D94E34" />
       <polygon points="0,13 3.5,0 0,2 -3.5,0" fill="#8C7E6A" />
-      <circle cx="0" cy="0" r="2" fill="#F5EBD8" stroke="#57534E" stroke-width="0.8" />
+      <circle cx="0" cy="0" r="2" fill="#F5EBD8" stroke="#8C7E6A" stroke-width="0.8" />
     </g>
     
 </svg>
