@@ -20,11 +20,15 @@
 
 <br />
 
-<!-- Section 3: Links -->
+<!-- Section 3: Contact Links -->
 <p align="left">
-  <a href="https://github.com/pvaswindas">GitHub</a> ·
-  <a href="https://www.linkedin.com/in/pvaswindas/">LinkedIn</a> ·
-  <a href="mailto:pvaswindas@gmail.com">Email</a>
+  <a href="https://www.linkedin.com/in/pvaswindas/">
+    <img src="./assets/link-linkedin.svg" alt="LinkedIn" height="32" />
+  </a>
+  &nbsp;
+  <a href="mailto:pvaswindas@gmail.com">
+    <img src="./assets/link-email.svg" alt="Email" height="32" />
+  </a>
 </p>
 
 <!-- Section 4: Up Close (2x2 Featured Project Grid) -->
