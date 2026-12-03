@@ -1,40 +1,70 @@
-### 0x01 / About Me
+<!-- Section 1: Profile Header ("THE BUILDER") -->
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg" />
+    <img alt="Aswin Das P V — The Builder" src="./assets/header-dark.svg" width="100%" />
+  </picture>
+</div>
 
-Backend Software Engineer based in Kozhikode, India. Focused on designing reliable backend systems, asynchronous pipelines, and fault-tolerant APIs. My work is anchored in understanding failure modes, database consistency, and high-performance system design.
+<br />
 
-Currently building localized automation systems, exploring agentic workflows, and scaling event-driven architectures.
+<!-- Section 2: Project Map -->
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/project-map-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/project-map-light.svg" />
+    <img alt="Project Map — Everything I build, and how it connects" src="./assets/project-map-dark.svg" width="100%" />
+  </picture>
+</div>
 
+<br />
 
-### 0x02 / System Architecture & Tech Stack
+<!-- Section 3: Links -->
+<p align="left">
+  <a href="https://github.com/pvaswindas">GitHub</a> ·
+  <a href="https://www.linkedin.com/in/pvaswindas/">LinkedIn</a> ·
+  <a href="mailto:pvaswindas@gmail.com">Email</a>
+</p>
 
-```bash
-# Core Execution Environment
-Languages      : Python
-APIs & Core    : FastAPI, Django, Django REST Framework, gRPC, Webhooks
-Data & Storage : PostgreSQL, Redis, MongoDB, SQLAlchemy, Celery
-Infrastructure : Docker, AWS, GCP, Nginx, GitHub Actions, Serverless
+<!-- Section 4: Up Close (2x2 Featured Project Grid) -->
 
-# AI & Automation Layer
-LLM Integration: OpenAI API, Gemini API, CrewAI
-Workflows      : Agentic AI, RAG Architecture, Prompt Engineering
+### Up close
 
-# Client & Tooling
-Interface      : Next.js, React, Vue.js, Tailwind CSS, Radix UI, Framer Motion
-Environment    : Ubuntu Linux, Cursor, Postman
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/pvaswindas/django-aws-deployment-guide">
+        <img src="./assets/card-django-aws-deployment-guide.svg" alt="django-aws-deployment-guide" width="100%" />
+      </a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/pvaswindas/petsphere">
+        <img src="./assets/card-petsphere.svg" alt="petsphere" width="100%" />
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/pvaswindas/ticket-management-system-backend">
+        <img src="./assets/card-ticket-management-system-backend.svg" alt="ticket-management-system-backend" width="100%" />
+      </a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/pvaswindas/fastapi-crud">
+        <img src="./assets/card-fastapi-crud.svg" alt="fastapi-crud" width="100%" />
+      </a>
+    </td>
+  </tr>
+</table>
 
-```
+<br />
 
----
-
-### 0x03 / Current Focus
-
-* **Backend Engineering:** Scaling asynchronous worker pipelines and managing complex state transitions under high concurrency.
-* **AI Pipelines:** Developing autonomous task-execution loops and structured extraction workflows.
-* **Systems Design:** Writing clean, maintainable microservices that handle edge cases when the happy path fails.
-
----
-
-### 0x04 / Connect
-
-* Email: pvaswindas@gmail.com
-* LinkedIn: [pvaswindas](https://www.linkedin.com/in/pvaswindas/)
+<!-- Section 5: Expedition Log (26 Weeks) -->
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/expedition-log-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/expedition-log-light.svg" />
+    <img alt="Expedition Log — 26 Weeks" src="./assets/expedition-log-dark.svg" width="100%" />
+  </picture>
+</div>
