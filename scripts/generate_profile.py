@@ -178,7 +178,7 @@ def parchment_grid_defs(pattern_id: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 1. Profile Header Card ("THE CARTOGRAPHER")
+# 1. Profile Header Card ("THE BUILDER")
 # ---------------------------------------------------------------------------
 def build_header_svg(
     user: dict[str, Any], avatar_uri: str, dark_theme: bool
@@ -215,7 +215,7 @@ def build_header_svg(
   <!-- Section Label -->
   <circle cx="38" cy="40" r="3" fill="#D94E34" />
   <text x="50" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#D94E34">THE CARTOGRAPHER</text>
+        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#D94E34">THE BUILDER</text>
 
   <!-- Name -->
   <text x="34" y="84" font-family="Georgia, 'Times New Roman', serif"
