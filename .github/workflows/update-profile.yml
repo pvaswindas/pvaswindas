@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 0 * * *" # Runs daily at 00:00 UTC
   workflow_dispatch:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
   push:
     paths:
       - "scripts/generate_profile.py"
@@ -32,13 +34,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_USERNAME: pvaswindas
+          GITHUB_REPO: pvaswindas
         run: python scripts/generate_profile.py
 
       - name: Commit and push updated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/*.svg
+          git add assets/*.svg README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh profile SVGs"
             git push
