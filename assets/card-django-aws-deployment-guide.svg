@@ -8,7 +8,6 @@
                clip-path="url(#preview-clip)" preserveAspectRatio="xMidYMin slice" />
         
 
-  <!-- Footer Strip -->
   <rect x="1" y="176" width="428" height="53" fill="#1C2128" />
   <line x1="1" y1="176" x2="429" y2="176" stroke="#30363D" stroke-width="1" />
 
