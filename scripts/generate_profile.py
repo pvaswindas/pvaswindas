@@ -455,12 +455,23 @@ def build_project_map_svg(
 
     cx, cy = width / 2, height / 2 + 12
 
-    edges_svg = "".join(
-        f'<line x1="{nodes[i]["x"]:.1f}" y1="{nodes[i]["y"]:.1f}" '
-        f'x2="{nodes[j]["x"]:.1f}" y2="{nodes[j]["y"]:.1f}" '
-        f'stroke="{edge_col}" stroke-opacity="0.22" stroke-width="1" />'
-        for i, j in edges
-    )
+    edges_svg_parts = []
+    for edge_idx, (i, j) in enumerate(edges):
+        x1, y1 = nodes[i]["x"], nodes[i]["y"]
+        x2, y2 = nodes[j]["x"], nodes[j]["y"]
+        pulse_dur = 2.4 + (edge_idx % 5) * 0.45
+        pulse_begin = -((edge_idx * 0.53) % pulse_dur)
+        edges_svg_parts.append(
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="{edge_col}" stroke-opacity="0.22" stroke-width="1" />'
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="{edge_col}" stroke-opacity="0.42" stroke-width="1.2" '
+            f'stroke-dasharray="4 18" stroke-linecap="round">'
+            f'<animate attributeName="stroke-dashoffset" from="22" to="0" '
+            f'dur="{pulse_dur:.2f}s" begin="{pulse_begin:.2f}s" repeatCount="indefinite" />'
+            f"</line>"
+        )
+    edges_svg = "".join(edges_svg_parts)
 
     tethers_svg = "".join(
         f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{n["x"]:.1f}" y2="{n["y"]:.1f}" '
@@ -469,11 +480,37 @@ def build_project_map_svg(
     )
 
     bubbles_svg = []
-    for n in nodes:
+    for idx, n in enumerate(nodes):
         short_name = n["name"] if len(n["name"]) <= 22 else n["name"][:20] + "…"
+        drift = 1.6 + (idx % 5) * 0.45
+        angle = idx * 2.39996
+        dx = math.cos(angle) * drift
+        dy = math.sin(angle) * drift
+        float_dur = 5.4 + ((idx * 7) % 12) * 0.3
+        float_begin = -((idx * 1.37) % float_dur)
+
+        star_ring_svg = ""
+        if n["stars"] >= 5:
+            ring_begin = -((idx * 0.71) % 3.4)
+            star_ring_svg = f"""
+              <circle cx="{n['x']:.1f}" cy="{n['y']:.1f}" r="{n['r'] + 3.0:.1f}"
+                      fill="none" stroke="{n['color']}" stroke-width="1.2" stroke-opacity="0.35">
+                <animate attributeName="r" values="{n['r'] + 2.5:.1f};{n['r'] + 6.5:.1f};{n['r'] + 2.5:.1f}"
+                         dur="3.4s" begin="{ring_begin:.2f}s" repeatCount="indefinite" />
+                <animate attributeName="stroke-opacity" values="0.45;0.12;0.45"
+                         dur="3.4s" begin="{ring_begin:.2f}s" repeatCount="indefinite" />
+              </circle>"""
+
         bubbles_svg.append(
             f"""
             <g>
+              <animateTransform attributeName="transform" type="translate"
+                                values="0 0; {dx:.2f} {dy:.2f}; 0 0"
+                                keyTimes="0;0.5;1"
+                                keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95"
+                                calcMode="spline"
+                                dur="{float_dur:.2f}s" begin="{float_begin:.2f}s"
+                                repeatCount="indefinite" />{star_ring_svg}
               <circle cx="{n['x']:.1f}" cy="{n['y']:.1f}" r="{n['r']:.1f}"
                       fill="{n['color']}" fill-opacity="0.88" stroke="{bg}" stroke-width="2" />
               <text x="{n['x']:.1f}" y="{n['y'] + n['r'] + 13:.1f}" text-anchor="middle"
@@ -526,6 +563,10 @@ def build_project_map_svg(
   {edges_svg}
   {"".join(bubbles_svg)}
 
+  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="29" fill="none" stroke="#E85D3F" stroke-width="1.5" stroke-opacity="0">
+    <animate attributeName="r" from="29" to="64" dur="3.6s" repeatCount="indefinite" />
+    <animate attributeName="stroke-opacity" values="0.65;0.25;0" keyTimes="0;0.5;1" dur="3.6s" repeatCount="indefinite" />
+  </circle>
   <circle cx="{cx:.1f}" cy="{cy:.1f}" r="29" fill="{bg}" stroke="#D94E34" stroke-width="2.5" />
   <image href="{avatar_uri}" x="{cx - 26:.1f}" y="{cy - 26:.1f}" width="52" height="52" clip-path="url(#map-avatar-clip)" preserveAspectRatio="xMidYMid slice" />
 
