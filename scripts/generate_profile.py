@@ -1,10 +1,13 @@
 import base64
+import hashlib
 import html
 import math
 import os
 import random
+import re
 import textwrap
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +17,7 @@ import requests
 # Configuration
 # ---------------------------------------------------------------------------
 USERNAME = os.getenv("GITHUB_USERNAME", "pvaswindas")
+REPO_NAME = os.getenv("GITHUB_REPO", "pvaswindas")
 TOKEN = os.getenv("GH_PAT") or os.getenv("GITHUB_TOKEN")
 
 DISPLAY_NAME = "ASWIN DAS P V"
@@ -52,8 +56,22 @@ NAME_TOPIC_HINTS: dict[str, set[str]] = {
     "ticket": {"ticket-management"},
 }
 
+# Shown until you create your first `built` / `exploring` GitHub Issues
+DEFAULT_BUILT = [
+    "Fault-tolerant APIs -> Failure-first backend architecture",
+    "Async worker queues -> Consistent state under concurrency",
+    "AI extraction -> Autonomous task-execution pipelines",
+]
+
+DEFAULT_EXPLORING = [
+    "Reliable state recovery in multi-step agentic workflows",
+    "Failure modes & database consistency at high concurrency",
+    "Event-driven architectures & localized automation",
+]
+
 ASSETS_DIR = Path("assets")
 PREVIEWS_DIR = ASSETS_DIR / "previews"
+README_PATH = Path("README.md")
 
 LANG_COLORS = {
     "Python": "#3572A5",
@@ -79,7 +97,7 @@ CARD_TINTS = {
 # GitHub GraphQL API
 # ---------------------------------------------------------------------------
 GRAPHQL_QUERY = """
-query($login: String!) {
+query($login: String!, $repo: String!) {
   user(login: $login) {
     name
     location
@@ -92,6 +110,7 @@ query($login: String!) {
       nodes {
         name
         stargazerCount
+        pushedAt
         url
         primaryLanguage {
           name
@@ -104,17 +123,26 @@ query($login: String!) {
             }
           }
         }
-      }
-    }
-    contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks {
-          contributionDays {
-            date
-            contributionCount
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              messageHeadline
+              committedDate
+            }
           }
         }
+      }
+    }
+  }
+  repository(owner: $login, name: $repo) {
+    builtIssues: issues(first: 3, labels: ["built"], orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes {
+        title
+      }
+    }
+    exploringIssues: issues(first: 3, states: [OPEN], labels: ["exploring"], orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes {
+        title
       }
     }
   }
@@ -128,7 +156,10 @@ def fetch_github_data() -> dict[str, Any]:
 
     resp = requests.post(
         "https://api.github.com/graphql",
-        json={"query": GRAPHQL_QUERY, "variables": {"login": USERNAME}},
+        json={
+            "query": GRAPHQL_QUERY,
+            "variables": {"login": USERNAME, "repo": REPO_NAME},
+        },
         headers={"Authorization": f"Bearer {TOKEN}"},
         timeout=30,
     )
@@ -136,7 +167,7 @@ def fetch_github_data() -> dict[str, Any]:
     payload = resp.json()
     if "errors" in payload:
         raise RuntimeError(f"GitHub GraphQL errors: {payload['errors']}")
-    return payload["data"]["user"]
+    return payload["data"]
 
 
 def fetch_image_as_data_uri(url: str) -> str:
@@ -165,6 +196,18 @@ def find_preview_uri(repo_name: str) -> str | None:
     return None
 
 
+def time_ago(iso_timestamp: str) -> str:
+    dt = datetime.fromisoformat(iso_timestamp.replace("Z", "+00:00"))
+    seconds = max(0, int((datetime.now(timezone.utc) - dt).total_seconds()))
+    if seconds < 3600:
+        mins = max(1, seconds // 60)
+        return f"{mins}m ago"
+    if seconds < 86400:
+        return f"{seconds // 3600}h ago"
+    days = seconds // 86400
+    return f"{days}d ago"
+
+
 # ---------------------------------------------------------------------------
 # Shared SVG Primitives
 # ---------------------------------------------------------------------------
@@ -185,7 +228,7 @@ def compass_svg(cx: int, cy: int, dark_theme: bool = False) -> str:
     """
 
 
-def parchment_grid_defs(pattern_id: str, stroke_color: str) -> str:
+def blueprint_grid_defs(pattern_id: str, stroke_color: str) -> str:
     return f"""
     <pattern id="{pattern_id}" width="22" height="22" patternUnits="userSpaceOnUse">
       <path d="M 22 0 L 0 0 0 22" fill="none" stroke="{stroke_color}" stroke-width="0.9" />
@@ -199,7 +242,6 @@ def developer_motif_svg(dark_theme: bool = False) -> str:
     opacity = "0.26" if dark_theme else "0.22"
     return f"""
     <g transform="translate(615, 28) scale(0.92)" opacity="{opacity}" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Connected nodes top-left -->
       <line x1="22" y1="30" x2="62" y2="54" stroke="#E85D3F" stroke-width="8" />
       <circle cx="22" cy="30" r="12" fill="#E89A8A" />
       <circle cx="62" cy="54" r="9" fill="#E89A8A" />
@@ -207,16 +249,13 @@ def developer_motif_svg(dark_theme: bool = False) -> str:
       <circle cx="14" cy="76" r="10" fill="#E85D3F" />
       <circle cx="30" cy="68" r="8" fill="#E85D3F" />
 
-      <!-- Center </> glyphs -->
       <path d="M 94 74 L 54 92 L 94 110" fill="none" stroke="#E85D3F" stroke-width="16" />
       <line x1="126" y1="58" x2="112" y2="132" stroke="#4D9E8A" stroke-width="16" />
       <path d="M 148 74 L 188 92 L 148 110" fill="none" stroke="#58A6FF" stroke-width="16" />
 
-      <!-- Right brace -->
       <path d="M 196 24 C 222 24, 218 54, 232 66 C 218 78, 222 108, 196 108"
             fill="none" stroke="{neutral}" stroke-width="14" />
 
-      <!-- Top-center & top-right accents -->
       <path d="M 98 20 L 82 54 L 106 38 Z" fill="#D99B26" />
       <circle cx="116" cy="64" r="12" fill="#D99B26" />
       <line x1="146" y1="42" x2="190" y2="48" stroke="#8957E5" stroke-width="8" />
@@ -225,7 +264,6 @@ def developer_motif_svg(dark_theme: bool = False) -> str:
       <circle cx="222" cy="30" r="7" fill="#8957E5" />
       <circle cx="192" cy="68" r="7" fill="#E85D3F" />
 
-      <!-- Bottom accents -->
       <circle cx="54" cy="126" r="12" fill="#D99B26" />
       <path d="M 30 144 L 64 166 L 54 148 Z" fill="{neutral}" />
       <circle cx="72" cy="154" r="10" fill="#4D9E8A" />
@@ -268,39 +306,32 @@ def build_header_svg(user: dict[str, Any], dark_theme: bool) -> str:
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="{DISPLAY_NAME} profile card">
   <defs>
-    {parchment_grid_defs("header-grid", grid_col)}
+    {blueprint_grid_defs("header-grid", grid_col)}
     <clipPath id="header-card-clip">
       <rect x="2" y="2" width="896" height="216" rx="14" />
     </clipPath>
   </defs>
 
-  <!-- Card Background & Grid -->
   <rect x="2" y="2" width="896" height="216" rx="14" fill="{card_bg}" stroke="{outer_border}" stroke-width="1.5" />
   <rect x="2" y="2" width="896" height="216" rx="14" fill="url(#header-grid)" />
 
-  <!-- Subtle Right-Side Code Motif -->
   <g clip-path="url(#header-card-clip)">
     {developer_motif_svg(dark_theme)}
   </g>
 
-  <!-- Section Label -->
   <circle cx="38" cy="40" r="3" fill="{accent}" />
   <text x="50" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
         font-size="11.5" font-weight="700" letter-spacing="2.2" fill="{accent}">THE BUILDER</text>
 
-  <!-- Name -->
   <text x="34" y="86" font-family="Georgia, 'Times New Roman', serif"
         font-size="31" font-weight="700" letter-spacing="0.6" fill="{name_col}">{html.escape(DISPLAY_NAME)}</text>
 
-  <!-- Bio -->
   <text x="34" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
         font-size="14.5" fill="{bio_col}">{bio_tspans}</text>
 
-  <!-- Live Meta Row -->
   <text x="34" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
         font-size="12" fill="{meta_col}">{html.escape(meta_text)}</text>
 
-  <!-- Compass Top-Right -->
   {compass_svg(846, 44, dark_theme)}
 </svg>"""
 
@@ -359,7 +390,6 @@ def compute_force_layout(
             if same_lang or shared_topic:
                 edges.append((i, j))
 
-    # Iterative spring-electrical layout
     for _ in range(140):
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
@@ -485,7 +515,6 @@ def build_project_map_svg(
 
   <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12" fill="{bg}" stroke="{border}" stroke-width="1" />
 
-  <!-- Header -->
   <text x="24" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
         font-size="11" font-weight="700" letter-spacing="2" fill="{green_accent}">PROJECT MAP</text>
   <text x="24" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
@@ -493,16 +522,13 @@ def build_project_map_svg(
   <text x="24" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
         font-size="12.5" fill="{sub_col}">Size is stars. Lines join projects that share a language or topic.</text>
 
-  <!-- Graph -->
   {tethers_svg}
   {edges_svg}
   {"".join(bubbles_svg)}
 
-  <!-- Center Avatar -->
   <circle cx="{cx:.1f}" cy="{cy:.1f}" r="29" fill="{bg}" stroke="#D94E34" stroke-width="2.5" />
   <image href="{avatar_uri}" x="{cx - 26:.1f}" y="{cy - 26:.1f}" width="52" height="52" clip-path="url(#map-avatar-clip)" preserveAspectRatio="xMidYMid slice" />
 
-  <!-- Legend & Credit -->
   {"".join(legend_items)}
   <text x="{width - 24}" y="{height - 24}" text-anchor="end"
         font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -566,7 +592,6 @@ def build_repo_card_svg(repo_name: str, repo_data: dict[str, Any] | None) -> str
   <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12" fill="{bot_bg}" stroke="#30363D" stroke-width="1.5" />
   {hero_block}
 
-  <!-- Footer Strip -->
   <rect x="1" y="176" width="{width - 2}" height="53" fill="{bot_bg}" />
   <line x1="1" y1="176" x2="{width - 1}" y2="176" stroke="#30363D" stroke-width="1" />
 
@@ -580,125 +605,138 @@ def build_repo_card_svg(repo_name: str, repo_data: dict[str, Any] | None) -> str
 
 
 # ---------------------------------------------------------------------------
-# 5. Expedition Log (26 Weeks Heatmap + Live Streaks)
+# 5. The Lab Notebook (GitHub Issues CMS + Live Last-Push Strip)
 # ---------------------------------------------------------------------------
-def compute_streaks(calendar: dict[str, Any]) -> tuple[int, int, int, list[list[int]]]:
-    all_days = [
-        d for w in calendar["weeks"] for d in w["contributionDays"]
-    ]
-    total_steps = calendar["totalContributions"]
+def extract_latest_push(repos: list[dict[str, Any]]) -> str:
+    latest_repo = None
+    latest_commit = None
+    latest_date = ""
 
-    longest = 0
-    running = 0
-    for d in all_days:
-        if d["contributionCount"] > 0:
-            running += 1
-            longest = max(longest, running)
-        else:
-            running = 0
+    for r in repos:
+        ref = r.get("defaultBranchRef") or {}
+        target = ref.get("target") or {}
+        committed = target.get("committedDate") or ""
+        if committed > latest_date:
+            latest_date = committed
+            latest_repo = r["name"]
+            latest_commit = target.get("messageHeadline") or "update"
 
-    current = 0
-    idx = len(all_days) - 1
-    if idx >= 0 and all_days[idx]["contributionCount"] == 0:
-        idx -= 1
-    while idx >= 0 and all_days[idx]["contributionCount"] > 0:
-        current += 1
-        idx -= 1
+    if not latest_repo or not latest_commit:
+        return "LAST PUSH  ·  monitoring public repositories"
 
-    last_26_weeks = [
-        [d["contributionCount"] for d in w["contributionDays"]]
-        for w in calendar["weeks"][-26:]
-    ]
-    return current, longest, total_steps, last_26_weeks
+    msg = latest_commit if len(latest_commit) <= 52 else latest_commit[:49] + "…"
+    return f"LAST PUSH  ·  {latest_repo}  ·  {msg}  ·  {time_ago(latest_date)}"
 
 
-def heat_color(count: int, dark_theme: bool = False) -> str:
-    if dark_theme:
-        if count == 0:
-            return "#21262D"
-        if count <= 2:
-            return "#0E4429"
-        if count <= 5:
-            return "#006D32"
-        if count <= 10:
-            return "#26A641"
-        return "#39D353"
+def render_notebook_column(
+    items: list[str], x: int, y_start: int, marker_char: str, marker_col: str, text_col: str
+) -> str:
+    blocks = []
+    for idx, raw_item in enumerate(items[:3]):
+        y = y_start + idx * 42
+        wrapped = textwrap.wrap(raw_item.strip(), width=47)[:2]
+        tspans = "".join(
+            f'<tspan x="{x + 20}" dy="{0 if li == 0 else 17}">{html.escape(line)}</tspan>'
+            for li, line in enumerate(wrapped)
+        )
+        blocks.append(
+            f"""
+            <text x="{x}" y="{y}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+                  font-size="12.5" font-weight="700" fill="{marker_col}">{marker_char}</text>
+            <text x="{x + 20}" y="{y}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+                  font-size="13" fill="{text_col}">{tspans}</text>
+            """
+        )
+    return "".join(blocks)
 
-    if count == 0:
-        return "#E6DAC3"
-    if count <= 2:
-        return "#A7D7B8"
-    if count <= 5:
-        return "#5BB381"
-    if count <= 10:
-        return "#2E8555"
-    return "#1B5E3A"
 
+def build_lab_notebook_svg(data: dict[str, Any], dark_theme: bool) -> str:
+    user = data["user"]
+    repo_meta = data.get("repository") or {}
 
-def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
-    calendar = user["contributionsCollection"]["contributionCalendar"]
-    current_streak, longest_streak, total_steps, weeks_26 = compute_streaks(calendar)
+    built_nodes = (repo_meta.get("builtIssues") or {}).get("nodes") or []
+    exploring_nodes = (repo_meta.get("exploringIssues") or {}).get("nodes") or []
+
+    built_items = [n["title"] for n in built_nodes] or DEFAULT_BUILT
+    exploring_items = [n["title"] for n in exploring_nodes] or DEFAULT_EXPLORING
+    footer_line = extract_latest_push(user["repositories"]["nodes"])
 
     card_bg = "#161B22" if dark_theme else "#F5EBD8"
+    footer_bg = "#12171E" if dark_theme else "#EDE1CA"
     grid_col = "#1F2630" if dark_theme else "#E6DAC3"
     outer_border = "#30363D" if dark_theme else "#D8CCB6"
     accent = "#E85D3F" if dark_theme else "#D94E34"
-    label_col = "#8B949E" if dark_theme else "#7A7060"
-    value_col = "#F0F6FC" if dark_theme else "#1F2328"
+    green_col = "#3FB950" if dark_theme else "#1A7F37"
+    blue_col = "#58A6FF" if dark_theme else "#0969DA"
+    head_col = "#8B949E" if dark_theme else "#7A7060"
+    text_col = "#E6EDF3" if dark_theme else "#1F2328"
 
-    cells = []
-    start_x, start_y = 34, 70
-    cell_size, gap = 14, 4
-    for wi, week in enumerate(weeks_26):
-        for di, count in enumerate(week):
-            x = start_x + wi * (cell_size + gap)
-            y = start_y + di * (cell_size + gap)
-            cells.append(
-                f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
-                f'rx="3" fill="{heat_color(count, dark_theme)}" />'
-            )
+    left_col_svg = render_notebook_column(built_items, 34, 96, "✓", green_col, text_col)
+    right_col_svg = render_notebook_column(exploring_items, 474, 96, "?", blue_col, text_col)
 
-    days_label = f"{current_streak} {'day' if current_streak == 1 else 'days'}"
-    longest_label = f"{longest_streak} {'day' if longest_streak == 1 else 'days'}"
-    steps_label = f"{total_steps:,}"
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" role="img" aria-label="Expedition Log — 26 Weeks">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="256" viewBox="0 0 900 256" role="img" aria-label="The Lab Notebook">
   <defs>
-    {parchment_grid_defs("log-grid", grid_col)}
+    {blueprint_grid_defs("lab-grid", grid_col)}
+    <clipPath id="lab-card-clip">
+      <rect x="2" y="2" width="896" height="252" rx="14" />
+    </clipPath>
   </defs>
 
-  <rect x="2" y="2" width="896" height="226" rx="14" fill="{card_bg}" stroke="{outer_border}" stroke-width="1.5" />
-  <rect x="2" y="2" width="896" height="226" rx="14" fill="url(#log-grid)" />
+  <g clip-path="url(#lab-card-clip)">
+    <rect x="2" y="2" width="896" height="252" fill="{card_bg}" />
+    <rect x="2" y="2" width="896" height="252" fill="url(#lab-grid)" />
 
-  <!-- Section Label -->
-  <circle cx="38" cy="40" r="3" fill="{accent}" />
-  <text x="50" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="{accent}">EXPEDITION LOG · 26 WEEKS</text>
-
-  <!-- 26-Week Heatmap -->
-  {"".join(cells)}
-
-  <!-- Stats Column -->
-  <g transform="translate(560, 74)">
-    <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="{label_col}">DAYS TRAVELLING</text>
-    <text x="0" y="24" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="{value_col}">{days_label}</text>
-
-    <text x="0" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="{label_col}">LONGEST JOURNEY</text>
-    <text x="0" y="82" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="{value_col}">{longest_label}</text>
-
-    <text x="0" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="10.5" letter-spacing="1.4" fill="{label_col}">STEPS THIS YEAR</text>
-    <text x="0" y="140" font-family="Georgia, 'Times New Roman', serif"
-          font-size="22" font-weight="700" fill="{value_col}">{steps_label}</text>
+    <!-- Bottom Live Telemetry Strip -->
+    <rect x="2" y="220" width="896" height="34" fill="{footer_bg}" />
+    <line x1="2" y1="220" x2="898" y2="220" stroke="{outer_border}" stroke-width="1" />
+    <circle cx="38" cy="237" r="3.5" fill="{green_col}" />
+    <text x="50" y="241" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+          font-size="11" fill="{head_col}">{html.escape(footer_line)}</text>
   </g>
 
+  <rect x="2" y="2" width="896" height="252" rx="14" fill="none" stroke="{outer_border}" stroke-width="1.5" />
+
+  <!-- Section Label -->
+  <circle cx="38" cy="36" r="3" fill="{accent}" />
+  <text x="50" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="11.5" font-weight="700" letter-spacing="2.2" fill="{accent}">THE LAB NOTEBOOK</text>
+
+  <!-- Column Headers & Divider -->
+  <text x="34" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="10.5" font-weight="700" letter-spacing="1.6" fill="{head_col}">BUILT · PROBLEM → SYSTEM</text>
+  <line x1="452" y1="58" x2="452" y2="206" stroke="{outer_border}" stroke-width="1" />
+  <text x="474" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="10.5" font-weight="700" letter-spacing="1.6" fill="{head_col}">EXPLORING · OPEN QUESTIONS</text>
+
+  <!-- Notes -->
+  {left_col_svg}
+  {right_col_svg}
+
   <!-- Compass Top-Right -->
-  {compass_svg(846, 44, dark_theme)}
+  {compass_svg(846, 42, dark_theme)}
 </svg>"""
+
+
+# ---------------------------------------------------------------------------
+# Cache-Busting README Updater
+# ---------------------------------------------------------------------------
+def sync_readme_cache_tags() -> None:
+    if not README_PATH.exists():
+        return
+
+    hasher = hashlib.sha256()
+    for svg_file in sorted(ASSETS_DIR.glob("*.svg")):
+        hasher.update(svg_file.read_bytes())
+    digest = hasher.hexdigest()[:8]
+
+    content = README_PATH.read_text(encoding="utf-8")
+    updated = re.sub(
+        r"(assets/[a-zA-Z0-9._-]+\.svg)(\?v=[a-zA-Z0-9]+)?",
+        rf"\1?v={digest}",
+        content,
+    )
+    if updated != content:
+        README_PATH.write_text(updated, encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -706,7 +744,8 @@ def build_expedition_log_svg(user: dict[str, Any], dark_theme: bool) -> str:
 # ---------------------------------------------------------------------------
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    user = fetch_github_data()
+    data = fetch_github_data()
+    user = data["user"]
     avatar_uri = fetch_image_as_data_uri(user["avatarUrl"])
 
     # 1. Header cards
@@ -735,10 +774,11 @@ def main() -> None:
         svg = build_repo_card_svg(name, repo_lookup.get(name.lower()))
         (ASSETS_DIR / f"card-{name}.svg").write_text(svg, encoding="utf-8")
 
-    # 5. Expedition Log
-    (ASSETS_DIR / "expedition-log-dark.svg").write_text(build_expedition_log_svg(user, True), encoding="utf-8")
-    (ASSETS_DIR / "expedition-log-light.svg").write_text(build_expedition_log_svg(user, False), encoding="utf-8")
+    # 5. The Lab Notebook
+    (ASSETS_DIR / "lab-notebook-dark.svg").write_text(build_lab_notebook_svg(data, True), encoding="utf-8")
+    (ASSETS_DIR / "lab-notebook-light.svg").write_text(build_lab_notebook_svg(data, False), encoding="utf-8")
 
+    sync_readme_cache_tags()
     print(f"Generated all profile SVGs for {USERNAME} in {ASSETS_DIR}/")
 
 
